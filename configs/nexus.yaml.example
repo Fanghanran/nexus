@@ -1,0 +1,69 @@
+# Nexus 配置文件示例
+# 复制此文件为 nexus.yaml 并填写实际值
+# cp configs/nexus.yaml.example configs/nexus.yaml
+
+version: 1
+
+# ─── LLM 配置 ─────────────────────────────────────────────
+
+llm:
+  model: "gpt-4o"
+  api_key: "${NEXUS_LLM_API_KEY}"
+  base_url: "https://api.openai.com/v1"
+  temperature: 0.3
+
+# ─── 路由 LLM（轻量模型，用于意图识别）────────────────────
+
+router:
+  model: "gpt-4o-mini"
+  api_key: "${NEXUS_LLM_API_KEY}"
+
+# ─── Vision Agent 适配器 ──────────────────────────────────
+
+adapters:
+  vision_agent:
+    base_url: "http://localhost:8080"
+    timeout: 10
+    service_token: "${NEXUS_SERVICE_TOKEN}"
+
+# ─── 记忆配置 ─────────────────────────────────────────────
+
+memory:
+  db_path: "data/nexus_memory.db"
+  buffer_window: 20
+  summary_max_tokens: 300
+
+# ─── 调度器配置 ──────────────────────────────────────────
+
+scheduler:
+  patrol_interval: 300      # 5 分钟
+  trend_interval: 3600      # 1 小时
+  daily_report_time: "09:00"
+  decision_ttl: 3600        # 决策队列过期时间
+
+# ─── 通知配置 ─────────────────────────────────────────────
+
+notification:
+  webhook:
+    enabled: true
+    url: "${NEXUS_WEBHOOK_URL}"
+
+# ─── Web 服务配置 ─────────────────────────────────────────
+
+web:
+  host: "0.0.0.0"
+  port: 8081
+
+# ─── MCP 通用工具配置 ────────────────────────────────────
+
+mcp:
+  servers:
+    weather:
+      command: "python"
+      args: ["-m", "mcp_server_weather"]
+    # puppeteer:
+    #   command: "npx"
+    #   args: ["-y", "@modelcontextprotocol/server-puppeteer"]
+    # filesystem:
+    #   command: "npx"
+    #   args: ["-y", "@modelcontextprotocol/server-filesystem", "/data"]
